@@ -8,7 +8,7 @@ export function BrandLogo({ className = "" }: BrandLogoProps) {
       className={`flex size-9 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 ${className}`}
     >
       <img
-        src="/brand/hoistudy.svg"
+        src="/brand/hoistudy.png"
         alt="HoiStudy"
         className="size-full object-contain"
       />

@@ -1,18 +1,36 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import { AppLayout } from "@/components/layouts/app-layout";
-import { DashboardPage } from "./pages/dashboard/DashboardPage";
-import { PlaceholderPage } from "./pages/shared/PlaceholderPage";
+import { AuthLayout } from "@/components/layouts/auth-layout";
+
+import { LoginPage } from "@/pages/auth/LoginPage";
+import { RegisterPage } from "@/pages/auth/RegisterPage";
+import { DashboardPage } from "@/pages/dashboard/DashboardPage";
+import { PlaceholderPage } from "@/pages/shared/PlaceholderPage";
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <AppLayout />,
+    element: <AuthLayout />,
     children: [
       {
         index: true,
-        element: <Navigate to="/dashboard" replace />,
+        element: <Navigate to="/login" replace />,
       },
+      {
+        path: "login",
+        element: <LoginPage />,
+      },
+      {
+        path: "register",
+        element: <RegisterPage />,
+      },
+    ],
+  },
+  {
+    path: "/",
+    element: <AppLayout />,
+    children: [
       {
         path: "dashboard",
         element: <DashboardPage />,
