@@ -1,5 +1,4 @@
 import {
-  BookOpen,
   Bot,
   Files,
   LayoutDashboard,
@@ -8,32 +7,39 @@ import {
   X,
 } from "lucide-react";
 
+import { BrandLogo } from "@/components/shared/brand-logo";
+
 type AppSidebarProps = {
   activePage: string;
   mobileOpen: boolean;
-  onNavigate: (page: string) => void;
+  onNavigate: (path: string) => void;
   onClose: () => void;
 };
 
 const navigationItems = [
   {
     label: "Dashboard",
+    path: "/dashboard",
     icon: LayoutDashboard,
   },
   {
     label: "Study Spaces",
+    path: "/study-spaces",
     icon: Layers3,
   },
   {
     label: "Documents",
+    path: "/documents",
     icon: Files,
   },
   {
     label: "AI Assistant",
+    path: "/assistant",
     icon: Bot,
   },
   {
     label: "Settings",
+    path: "/settings",
     icon: Settings,
   },
 ];
@@ -52,20 +58,19 @@ export function AppSidebar({
         border-r border-sidebar-border
         bg-sidebar text-sidebar-foreground
         transition-transform duration-200
-        md:translate-x-0 md:w-20
+        md:w-20 md:translate-x-0
         lg:w-64
         ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
       `}
       aria-label="Main navigation"
     >
+      {/* Brand */}
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-5 md:justify-center md:px-0 lg:justify-between lg:px-5">
         <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-            <BookOpen size={19} />
-          </div>
+          <BrandLogo />
 
           <span className="text-base font-semibold tracking-tight md:hidden lg:inline">
-            Study RAG
+            HoiStudy
           </span>
         </div>
 
@@ -79,6 +84,7 @@ export function AppSidebar({
         </button>
       </div>
 
+      {/* navigation */}
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
         <p className="mb-3 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground md:hidden lg:block">
           Workspace
@@ -90,9 +96,9 @@ export function AppSidebar({
 
           return (
             <button
-              key={item.label}
+              key={item.path}
               type="button"
-              onClick={() => onNavigate(item.label)}
+              onClick={() => onNavigate(item.path)}
               title={item.label}
               aria-current={isActive ? "page" : undefined}
               className={`
@@ -117,9 +123,10 @@ export function AppSidebar({
         })}
       </nav>
 
+      {/* sidebar footer */}
       <div className="border-t border-sidebar-border p-4">
         <p className="text-xs text-muted-foreground md:hidden lg:block">
-          Personal learning workspace
+          Your personal learning space
         </p>
       </div>
     </aside>

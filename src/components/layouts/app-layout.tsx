@@ -1,14 +1,27 @@
 import { useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import { AppHeader } from "@/components/layouts/app-header";
 import { AppSidebar } from "@/components/layouts/app-sidebar";
 
+const pageTitles: Record<string, string> = {
+  "/dashboard": "Dashboard",
+  "/study-spaces": "Study Spaces",
+  "/documents": "Documents",
+  "/assistant": "AI Assistant",
+  "/settings": "Settings",
+};
+
 export function AppLayout() {
-  const [activePage, setActivePage] = useState("Dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  function handleNavigation(page: string) {
-    setActivePage(page);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const activePage = pageTitles[location.pathname] ?? "Dashboard";
+
+  function handleNavigation(path: string) {
+    navigate(path);
     setMobileOpen(false);
   }
 
@@ -37,17 +50,7 @@ export function AppLayout() {
         />
 
         <main className="mx-auto w-full max-w-screen-2xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <section className="space-y-2">
-            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-              {activePage}
-            </h2>
-
-            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-              {activePage === "Dashboard"
-                ? "Welcome to your personal learning workspace."
-                : `The ${activePage} section will be implemented in a later milestone.`}
-            </p>
-          </section>
+          <Outlet />
         </main>
       </div>
     </div>

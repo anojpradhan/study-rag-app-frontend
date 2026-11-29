@@ -1,7 +1,8 @@
-import { AppLayout } from "./components/layouts/app-layout";
+import { RouterProvider } from "react-router-dom";
+import { router } from "./Router";
 
 function App() {
-  return <AppLayout />;
+  return <RouterProvider router={router} />;
 }
 
 export default App;
