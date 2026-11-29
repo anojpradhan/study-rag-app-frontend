@@ -1,8 +1,7 @@
-
-import ComponentShowcase from "@/pages/dev/ComponentShowcase";
+import { AppLayout } from "./components/layouts/app-layout";
 
 function App() {
-  return <ComponentShowcase />;
+  return <AppLayout />;
 }
 
 export default App;
