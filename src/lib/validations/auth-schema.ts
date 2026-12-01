@@ -1,27 +1,22 @@
+
 import { z } from "zod";
 
 export const loginSchema = z.object({
-  email: z.string().email("Please enter a valid email address."),
+  email: z.email("Please enter a valid email address."),
   password: z.string().min(1, "Password is required."),
 });
 
 export const registerSchema = z
   .object({
-    name: z
+    email: z.email("Please enter a valid email address."),
+    password: z
       .string()
-      .trim()
-      .min(2, "Name must contain at least 2 characters.")
-      .max(100, "Name is too long."),
-
-    email: z.string().email("Please enter a valid email address."),
-
-    password: z.string().min(8, "Password must contain at least 8 characters."),
-
+      .min(8, "Password must contain at least 8 characters.")
+      .max(128, "Password is too long."),
     confirmPassword: z.string().min(1, "Please confirm your password."),
-
-    acceptTerms: z
-      .boolean()
-      .refine((value) => value, "You must accept the terms to continue."),
+    acceptTerms: z.boolean().refine((value) => value, {
+      message: "You must accept the terms to continue.",
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match.",

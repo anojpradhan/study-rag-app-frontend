@@ -1,7 +1,7 @@
-
 import type { ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 
+import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { queryClient } from "@/lib/query-client";
 
@@ -13,7 +13,7 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

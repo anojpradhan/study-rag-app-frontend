@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -13,19 +13,31 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/shared/password-input";
-
+import { useAuth } from "@/context/AuthContext";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   loginSchema,
   type LoginFormValues,
 } from "@/lib/validations/auth-schema";
 
+interface LoginLocationState {
+  message?: string;
+}
+
 export function LoginPage() {
-  const [status, setStatus] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
+  const registrationMessage = (location.state as LoginLocationState | null)
+    ?.message;
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -34,10 +46,24 @@ export function LoginPage() {
     },
   });
 
-  function onSubmit() {
-    setStatus(
-      "Your details are valid. Account authentication will be connected in the next phase.",
-    );
+  async function onSubmit(values: LoginFormValues) {
+    setErrorMessage("");
+
+    try {
+      await login({
+        email: values.email,
+        password: values.password,
+      });
+
+      navigate("/dashboard", { replace: true });
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(
+          error,
+          "Unable to sign in. Please check your credentials.",
+        ),
+      );
+    }
   }
 
   return (
@@ -116,17 +142,26 @@ export function LoginPage() {
             </label>
           </div>
 
-          {status && (
+          {registrationMessage && (
             <p
               role="status"
               className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm text-success"
             >
-              {status}
+              {registrationMessage}
             </p>
           )}
 
-          <Button type="submit" className="h-11 w-full">
-            Sign in
+          {errorMessage && (
+            <p
+              role="alert"
+              className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+            >
+              {errorMessage}
+            </p>
+          )}
+
+          <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
+            {isSubmitting ? "Signing in..." : "Sign in"}
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">

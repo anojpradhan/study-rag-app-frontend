@@ -1,5 +1,6 @@
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -13,23 +14,26 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/shared/password-input";
-
+import { useAuth } from "@/context/AuthContext";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   registerSchema,
   type RegisterFormValues,
 } from "@/lib/validations/auth-schema";
 
 export function RegisterPage() {
-  const [status, setStatus] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const navigate = useNavigate();
+  const { register: registerAccount } = useAuth();
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      name: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -37,10 +41,26 @@ export function RegisterPage() {
     },
   });
 
-  function onSubmit() {
-    setStatus(
-      "Your details are valid. Account registration will be connected in the next phase.",
-    );
+  async function onSubmit(values: RegisterFormValues) {
+    setErrorMessage("");
+
+    try {
+      await registerAccount({
+        email: values.email,
+        password: values.password,
+      });
+
+      navigate("/login", {
+        replace: true,
+        state: {
+          message: "Your account has been created. You can now sign in.",
+        },
+      });
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(error, "Unable to create your account. Please try again."),
+      );
+    }
   }
 
   return (
@@ -62,26 +82,6 @@ export function RegisterPage() {
           className="space-y-4"
           noValidate
         >
-          <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium">
-              Full name
-            </label>
-
-            <Input
-              id="name"
-              type="text"
-              placeholder="Your full name"
-              autoComplete="name"
-              aria-invalid={!!errors.name}
-              className="h-11"
-              {...register("name")}
-            />
-
-            {errors.name && (
-              <p className="text-xs text-destructive">{errors.name.message}</p>
-            )}
-          </div>
-
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium">
               Email address
@@ -167,17 +167,21 @@ export function RegisterPage() {
             )}
           </div>
 
-          {status && (
+          {errorMessage && (
             <p
-              role="status"
-              className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm text-success"
+              role="alert"
+              className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
             >
-              {status}
+              {errorMessage}
             </p>
           )}
 
-          <Button type="submit" className="h-11 w-full">
-            Create account
+          <Button
+            type="submit"
+            className="h-11 w-full"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Creating account..." : "Create account"}
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">
