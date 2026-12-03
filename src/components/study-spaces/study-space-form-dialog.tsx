@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import axios from "axios";
 
 import {
@@ -61,25 +61,13 @@ export function StudySpaceFormDialog({
 
   const isPending = createMutation.isPending || updateMutation.isPending;
 
-  const [values, setValues] = useState<FormValues>({
-    name: "",
-    description: "",
-  });
+  const [values, setValues] = useState<FormValues>(() => ({
+    name: studySpace?.name ?? "",
+    description: studySpace?.description ?? "",
+  }));
 
   const [nameError, setNameError] = useState("");
   const [apiError, setApiError] = useState("");
-
-  useEffect(() => {
-    if (open) {
-      setValues({
-        name: studySpace?.name ?? "",
-        description: studySpace?.description ?? "",
-      });
-
-      setNameError("");
-      setApiError("");
-    }
-  }, [open, studySpace]);
 
   function handleChange(field: keyof FormValues, value: string) {
     setValues((current) => ({

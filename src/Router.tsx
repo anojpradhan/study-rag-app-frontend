@@ -8,6 +8,7 @@ import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import { PlaceholderPage } from "@/pages/shared/PlaceholderPage";
+import { StudySpacesPage } from "@/pages/study-spaces/StudySpacesPage";
 
 export const router = createBrowserRouter([
   {
@@ -46,12 +47,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "study-spaces",
-            element: (
-              <PlaceholderPage
-                title="Study Spaces"
-                description="Create and organize dedicated spaces for your learning materials."
-              />
-            ),
+            element: <StudySpacesPage />,
           },
           {
             path: "documents",
